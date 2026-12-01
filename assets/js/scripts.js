@@ -544,6 +544,33 @@ function setupHeroSlideshow() {
 
   const heroSection = document.querySelector('.hero');
   if (heroSection) {
+    const heroSlides = heroSection.querySelector('.hero-slides');
+    let touchStartX = null;
+    let touchStartY = null;
+
+    heroSlides?.addEventListener('touchstart', event => {
+      if (event.touches.length !== 1) return;
+      touchStartX = event.changedTouches[0].clientX;
+      touchStartY = event.changedTouches[0].clientY;
+    }, { passive: true });
+
+    heroSlides?.addEventListener('touchend', event => {
+      if (touchStartX === null || touchStartY === null) return;
+      const deltaX = event.changedTouches[0].clientX - touchStartX;
+      const deltaY = event.changedTouches[0].clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+
+      if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+      goToSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+      startAutoplay();
+    }, { passive: true });
+
+    heroSlides?.addEventListener('touchcancel', () => {
+      touchStartX = null;
+      touchStartY = null;
+    }, { passive: true });
+
     heroSection.addEventListener('mouseenter', () => {
       if (intervalId) clearInterval(intervalId);
       intervalId = null;
