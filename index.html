@@ -98,7 +98,7 @@
       var path = window.location.pathname;
       if (path.indexOf('/reservas') === 0) {
         window.addEventListener('load', function () {
-          var target = document.getElementById('reservas');
+          var target = document.getElementById('glamping');
           if (target) {
             setTimeout(function () {
               target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -130,7 +130,7 @@
       <li><a href="#talleres" data-i18n="nav.talleres">Talleres</a></li>
       <li><a href="#catalogo" data-i18n="nav.catalogo">Catálogo</a></li>
       <li><a href="#quienes" data-i18n="nav.quienes">Quiénes somos</a></li>
-      <li><a href="#reservas" class="nav-reservar" data-i18n="nav.reservar">Reservar</a></li>
+      <li><a href="#glamping" class="nav-reservar" data-i18n="nav.reservar">Reservar</a></li>
     </ul>
 
     <!-- Contenedor para íconos de la derecha (idioma + carrito + hamburguesa) -->
@@ -274,24 +274,44 @@
         </div>
       </div>
       <div class="hero-slide hero-slide-2">
-        <div class="hero-slide-bg" data-src="/assets/images/slide2.webp"
-          data-mobile-src="/assets/images/slide2_mobile.webp"></div>
+        <div class="hero-slide-bg">
+          <picture class="responsive-image">
+            <source media="(max-width: 767px)" srcset="/assets/images/slide2_mobile.webp">
+            <img class="hero-slide-image" src="/assets/images/slide2.webp" alt="" loading="lazy" decoding="async">
+          </picture>
+        </div>
       </div>
       <div class="hero-slide hero-slide-3">
-        <div class="hero-slide-bg" data-src="/assets/images/slide3.webp"
-          data-mobile-src="/assets/images/slide3_mobile.webp"></div>
+        <div class="hero-slide-bg">
+          <picture class="responsive-image">
+            <source media="(max-width: 767px)" srcset="/assets/images/slide3_mobile.webp">
+            <img class="hero-slide-image" src="/assets/images/slide3.webp" alt="" loading="lazy" decoding="async">
+          </picture>
+        </div>
       </div>
       <div class="hero-slide hero-slide-4">
-        <div class="hero-slide-bg" data-src="/assets/images/slide4.webp"
-          data-mobile-src="/assets/images/slide4_mobile.webp"></div>
+        <div class="hero-slide-bg">
+          <picture class="responsive-image">
+            <source media="(max-width: 767px)" srcset="/assets/images/slide4_mobile.webp">
+            <img class="hero-slide-image" src="/assets/images/slide4.webp" alt="" loading="lazy" decoding="async">
+          </picture>
+        </div>
       </div>
       <div class="hero-slide hero-slide-5">
-        <div class="hero-slide-bg" data-src="/assets/images/slide5.webp"
-          data-mobile-src="/assets/images/slide5_mobile.webp"></div>
+        <div class="hero-slide-bg">
+          <picture class="responsive-image">
+            <source media="(max-width: 767px)" srcset="/assets/images/slide5_mobile.webp">
+            <img class="hero-slide-image" src="/assets/images/slide5.webp" alt="" loading="lazy" decoding="async">
+          </picture>
+        </div>
       </div>
       <div class="hero-slide hero-slide-6">
-        <div class="hero-slide-bg" data-src="/assets/images/slide6.webp"
-          data-mobile-src="/assets/images/slide6_mobile.webp"></div>
+        <div class="hero-slide-bg">
+          <picture class="responsive-image">
+            <source media="(max-width: 767px)" srcset="/assets/images/slide6_mobile.webp">
+            <img class="hero-slide-image" src="/assets/images/slide6.webp" alt="" loading="lazy" decoding="async">
+          </picture>
+        </div>
       </div>
     </div>
 
@@ -301,7 +321,7 @@
       <p class="hero-quote" data-i18n="hero.quote">"Regenerar la tierra es también regenerar nuestra forma de
         habitarla."</p>
       <div class="hero-cta">
-        <a href="#reservas" class="btn btn-primary" data-i18n="hero.cta1">Reservar estadía</a>
+        <a href="#glamping" class="btn btn-primary" data-i18n="hero.cta1">Reservar estadía</a>
         <a href="#que-es" class="btn btn-outline" data-i18n="hero.cta2">Conocer el proyecto</a>
       </div>
       <!-- Dots de navegación -->
@@ -462,7 +482,49 @@
 
 
           <div class="glamping-cta">
-            <a href="#reservas" class="btn btn-primary" data-i18n="glamping.cta">Ver disponibilidad</a>
+            <div class="yurta-booking">
+              <p class="ical-section-title" data-i18n="reservas.yurta.eyebrow">— Elegí tu yurta y fechas</p>
+              <div class="calendario-widget">
+                <div class="calendario-widget-header">
+                  <span class="calendario-widget-name" data-i18n="reservas.yurta1">Yurta Ceibo</span>
+                  <div class="calendario-status">
+                    <span class="calendario-status-dot"></span>
+                    <span class="calendario-status-text" data-i18n="reservas.sync">Sincronizado</span>
+                  </div>
+                </div>
+                <div class="mini-calendar" id="cal-yurta-1"></div>
+                <div class="cal-leyenda">
+                  <div class="cal-leyenda-item">
+                    <div class="cal-leyenda-dot libre"></div> <span data-i18n="reservas.leyenda.libre">Disponible</span>
+                  </div>
+                  <div class="cal-leyenda-item">
+                    <div class="cal-leyenda-dot ocupado"></div> <span data-i18n="reservas.leyenda.ocupado">Ocupado</span>
+                  </div>
+                  <div class="cal-leyenda-item">
+                    <div class="cal-leyenda-dot seleccionado"></div> <span data-i18n="reservas.leyenda.sel">Seleccionado</span>
+                  </div>
+                </div>
+              </div>
+              <div class="cal-resumen">
+                <div class="cal-resumen-item">
+                  <span class="cal-resumen-label" data-i18n="reservas.llegada">Llegada</span>
+                  <span class="cal-resumen-val" id="resumen-llegada-1">—</span>
+                </div>
+                <div class="cal-resumen-sep">→</div>
+                <div class="cal-resumen-item">
+                  <span class="cal-resumen-label" data-i18n="reservas.salida">Salida</span>
+                  <span class="cal-resumen-val" id="resumen-salida-1">—</span>
+                </div>
+                <div class="cal-resumen-sep">·</div>
+                <div class="cal-resumen-item">
+                  <span class="cal-resumen-label" data-i18n="reservas.noches">Noches</span>
+                  <span class="cal-resumen-val" id="resumen-noches-1">—</span>
+                </div>
+              </div>
+              <div class="cal-error" id="cal-error-1" hidden role="alert"></div>
+              <button type="button" class="btn btn-primary yurta-reservar-btn" data-reservar-yurta="1"
+                data-i18n="reservas.boton">Reservar</button>
+            </div>
           </div>
         </div>
         <div class="yurta-detail-photo">
@@ -544,7 +606,49 @@
           </ul>
           <p class="yurta-detail-text" data-i18n="glamping.yurta2.p3"></p>
           <div class="glamping-cta">
-            <a href="#reservas" class="btn btn-primary" data-i18n="glamping.cta">Ver disponibilidad</a>
+            <div class="yurta-booking">
+              <p class="ical-section-title" data-i18n="reservas.yurta.eyebrow">— Elegí tu yurta y fechas</p>
+              <div class="calendario-widget">
+                <div class="calendario-widget-header">
+                  <span class="calendario-widget-name" data-i18n="reservas.yurta2">Yurta Canelón</span>
+                  <div class="calendario-status">
+                    <span class="calendario-status-dot"></span>
+                    <span class="calendario-status-text" data-i18n="reservas.sync">Sincronizado</span>
+                  </div>
+                </div>
+                <div class="mini-calendar" id="cal-yurta-2"></div>
+                <div class="cal-leyenda">
+                  <div class="cal-leyenda-item">
+                    <div class="cal-leyenda-dot libre"></div> <span data-i18n="reservas.leyenda.libre">Disponible</span>
+                  </div>
+                  <div class="cal-leyenda-item">
+                    <div class="cal-leyenda-dot ocupado"></div> <span data-i18n="reservas.leyenda.ocupado">Ocupado</span>
+                  </div>
+                  <div class="cal-leyenda-item">
+                    <div class="cal-leyenda-dot seleccionado"></div> <span data-i18n="reservas.leyenda.sel">Seleccionado</span>
+                  </div>
+                </div>
+              </div>
+              <div class="cal-resumen">
+                <div class="cal-resumen-item">
+                  <span class="cal-resumen-label" data-i18n="reservas.llegada">Llegada</span>
+                  <span class="cal-resumen-val" id="resumen-llegada-2">—</span>
+                </div>
+                <div class="cal-resumen-sep">→</div>
+                <div class="cal-resumen-item">
+                  <span class="cal-resumen-label" data-i18n="reservas.salida">Salida</span>
+                  <span class="cal-resumen-val" id="resumen-salida-2">—</span>
+                </div>
+                <div class="cal-resumen-sep">·</div>
+                <div class="cal-resumen-item">
+                  <span class="cal-resumen-label" data-i18n="reservas.noches">Noches</span>
+                  <span class="cal-resumen-val" id="resumen-noches-2">—</span>
+                </div>
+              </div>
+              <div class="cal-error" id="cal-error-2" hidden role="alert"></div>
+              <button type="button" class="btn btn-primary yurta-reservar-btn" data-reservar-yurta="2"
+                data-i18n="reservas.boton">Reservar</button>
+            </div>
           </div>
         </div>
         <div class="yurta-detail-photo">
@@ -1085,86 +1189,12 @@
     </div>
   </section>
 
-  <!-- RESERVAS -->
-  <section id="reservas" class="reservas">
-    <div class="reservas-inner">
-      <div class="reserva-top">
-        <div class="reservas-header">
-          <p class="section-eyebrow" data-i18n="reservas.eyebrow">— Reservas</p>
-          <h2 class="section-title" data-i18n="reservas.title">Planificá<br><em>tu experiencia</em></h2>
-          <div class="divider"></div>
-          <div class="airbnb-info airbnb-info-spaced">
-            <div class="airbnb-info-item">
-              <p class="airbnb-info-label" data-i18n="reservas.checkin">Check-in / Check-out</p>
-              <p class="airbnb-info-value">14:00 / 11:00</p>
-            </div>
-            <div class="airbnb-info-item">
-              <p class="airbnb-info-label" data-i18n="reservas.min">Estadía mínima</p>
-              <p class="airbnb-info-value">2 noches</p>
-            </div>
-          </div>
-          <div class="divider"></div>
-          <p class="section-body" data-i18n="reservas.p">Verificá la disponibilidad de las yurtas y envianos tu
-            solicitud.<br> Te respondemos en menos de 24 horas.</p>
-        </div>
-
-        <div class="reserva-cal-col">
-          <p class="ical-section-title" data-i18n="reservas.yurta.eyebrow">— Elegí tu yurta y fechas</p>
-
-          <div class="yurta-selector">
-            <button class="yurta-btn active" id="btn-yurta1" onclick="seleccionarYurta(1)">
-              <span class="yurta-btn-name" data-i18n="reservas.yurta1">Yurta Ceibo</span>
-              <span class="yurta-btn-cap" data-i18n="reservas.personas">2 personas</span>
-            </button>
-            <button class="yurta-btn" id="btn-yurta2" onclick="seleccionarYurta(2)">
-              <span class="yurta-btn-name" data-i18n="reservas.yurta2">Yurta Canelón</span>
-              <span class="yurta-btn-cap" data-i18n="reservas.personas">2 personas</span>
-            </button>
-          </div>
-
-          <div class="calendario-widget calendario-widget-spaced">
-            <div class="calendario-widget-header">
-              <span class="calendario-widget-name" id="cal-yurta-label" data-i18n="reservas.yurta1">Yurta Ceibo</span>
-              <div class="calendario-status">
-                <span class="calendario-status-dot"></span>
-                <span class="calendario-status-text" data-i18n="reservas.sync">Sincronizado</span>
-              </div>
-            </div>
-            <div class="mini-calendar" id="cal-principal"></div>
-            <div class="cal-leyenda">
-              <div class="cal-leyenda-item">
-                <div class="cal-leyenda-dot libre"></div> <span data-i18n="reservas.leyenda.libre">Disponible</span>
-              </div>
-              <div class="cal-leyenda-item">
-                <div class="cal-leyenda-dot ocupado"></div> <span data-i18n="reservas.leyenda.ocupado">Ocupado</span>
-              </div>
-              <div class="cal-leyenda-item">
-                <div class="cal-leyenda-dot seleccionado"></div> <span
-                  data-i18n="reservas.leyenda.sel">Seleccionado</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cal-resumen" id="cal-resumen">
-            <div class="cal-resumen-item">
-              <span class="cal-resumen-label" data-i18n="reservas.llegada">Llegada</span>
-              <span class="cal-resumen-val" id="resumen-llegada">—</span>
-            </div>
-            <div class="cal-resumen-sep">→</div>
-            <div class="cal-resumen-item">
-              <span class="cal-resumen-label" data-i18n="reservas.salida">Salida</span>
-              <span class="cal-resumen-val" id="resumen-salida">—</span>
-            </div>
-            <div class="cal-resumen-sep">·</div>
-            <div class="cal-resumen-item">
-              <span class="cal-resumen-label" data-i18n="reservas.noches">Noches</span>
-              <span class="cal-resumen-val" id="resumen-noches">—</span>
-            </div>
-          </div>
-          <div class="cal-error" id="cal-error" hidden></div>
-        </div>
-      </div>
-
+  <!-- FORMULARIO DE RESERVA · Lightbox -->
+  <div id="reserva-modal" class="reserva-modal" hidden>
+    <div class="reserva-modal-overlay" data-cerrar-reserva></div>
+    <div class="reserva-modal-contenido" role="dialog" aria-modal="true" aria-labelledby="reserva-modal-title">
+      <button type="button" class="reserva-modal-cerrar" data-cerrar-reserva aria-label="Cerrar formulario">×</button>
+      <h2 id="reserva-modal-title" class="section-title" data-i18n="reservas.title">Planificá<br><em>tu experiencia</em></h2>
       <div class="reserva-form-col">
         <p class="ical-section-title" data-i18n="reservas.form.eyebrow">— Solicitud de reserva</p>
         <form name="contacto" method="POST" netlify action="https://formtorch.com/f/pguw3euojn">
@@ -1231,8 +1261,8 @@
                       aria-label="PayPal">
                       <picture class="responsive-image">
                         <source media="(max-width: 767px)" srcset="assets/images/paypal_mobile.webp">
-                      <img class="pago-icon" src="assets/images/paypal.webp" alt="PayPal" width="32" height="32"
-                        loading="lazy" decoding="async">
+                        <img class="pago-icon" src="assets/images/paypal.webp" alt="PayPal" width="32" height="32"
+                          loading="lazy" decoding="async">
                       </picture>
                     </button>
                   </div>
@@ -1244,14 +1274,12 @@
                     placeholder="Contanos sobre tu visita, preguntas o lo que necesites saber…" required></textarea>
                 </div>
               </div>
-
               <div class="form-submit">
                 <button type="submit" class="btn-submit" data-i18n="reservas.form.submit">Enviar reserva</button>
                 <p class="form-note" data-i18n="reservas.form.note">Respondemos en menos de 24 horas por correo o
                   WhatsApp.</p>
               </div>
             </div>
-
             <div class="pago-column">
               <div class="pago-bloque">
                 <div class="pago-header">
@@ -1272,13 +1300,12 @@
               </div>
             </div>
           </div>
-
           <div id="form-success" class="form-success" hidden data-i18n="reservas.success">¡Gracias por tu reserva! Te
             responderemos pronto para confirmar disponibilidad.</div>
         </form>
       </div>
     </div>
-  </section>
+  </div>
 
   <!-- CONTACTO -->
   <div class="contacto" id="contacto">

@@ -482,25 +482,30 @@ function setupHeroSlideshow() {
 
   function loadSlideImage(slide) {
     const background = slide.querySelector('.hero-slide-bg');
-    const mobileSrc = background?.dataset.mobileSrc;
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    const src = isMobile && mobileSrc ? mobileSrc : background?.dataset.src;
-    if (!background || !src) return Promise.resolve(true);
+    const image = background?.querySelector('.hero-slide-image');
+    if (!background || !image) return Promise.resolve(true);
     if (pendingSlideLoads.has(background)) return pendingSlideLoads.get(background);
 
     const loading = new Promise(resolve => {
-      const image = new Image();
-      image.onload = () => {
-        background.style.backgroundImage =
-          `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url("${src}")`;
-        delete background.dataset.src;
-        resolve(true);
-      };
-      image.onerror = () => {
-        console.error(`No se pudo cargar la imagen del hero: ${src}`);
+      const onLoad = () => resolve(true);
+      const onError = () => {
+        console.error(`No se pudo cargar la imagen del hero: ${image.currentSrc || image.src}`);
         resolve(false);
       };
-      image.src = src;
+
+      image.addEventListener('load', onLoad, { once: true });
+      image.addEventListener('error', onError, { once: true });
+      image.loading = 'eager';
+
+      if (image.complete) {
+        image.removeEventListener('load', onLoad);
+        image.removeEventListener('error', onError);
+        if (image.naturalWidth > 0) {
+          resolve(true);
+        } else {
+          onError();
+        }
+      }
     });
 
     pendingSlideLoads.set(background, loading);
@@ -664,7 +669,7 @@ function renderEventos(filtro) {
       ? `<span class="evento-agotado">Cupos agotados</span>`
       : e.whatsapp
         ? `<a href="https://wa.me/59897328615?text=${msgWA}" target="_blank" class="evento-cta">Consultar por WhatsApp</a>`
-        : `<a href="#reservas" class="evento-cta">Consultar</a>`;
+        : `<a href="#glamping" class="evento-cta">Consultar</a>`;
 
     return `
     <div class="evento-card" data-tipo="${e.tipo}">
@@ -699,14 +704,11 @@ function filtrarEventos(filtro, btn) {
 /* ═══════════════════════════════════════════════════════════════
    9. CALENDARIO INTERACTIVO (RESERVAS)
    ═══════════════════════════════════════════════════════════════ */
-const calState = {
-  yurta: 1,
-  mes: new Date().getMonth(),
-  anio: new Date().getFullYear(),
-  inicio: null,
-  fin: null,
-  hover: null
+const calStates = {
+  1: { mes: new Date().getMonth(), anio: new Date().getFullYear(), inicio: null, fin: null, hover: null },
+  2: { mes: new Date().getMonth(), anio: new Date().getFullYear(), inicio: null, fin: null, hover: null }
 };
+let yurtaReservaActiva = 1;
 
 function parseICS(icsText) {
   const rangos = [];
@@ -737,7 +739,7 @@ async function cargarICal(url, yurtaKey) {
     const res = await fetch(proxyUrl);
     const data = await res.text();
     OCUPADOS_ICAL[yurtaKey] = parseICS(data);
-    renderCalendario();
+    renderizarCalendarios();
   } catch (err) {
     console.error(`Error cargando ICS de ${yurtaKey}:`, err);
   }
@@ -750,54 +752,42 @@ function ocupadosDeYurta(y) {
   return (y === 1 ? OCUPADOS_ICAL.yurta1 : OCUPADOS_ICAL.yurta2) || [];
 }
 
-function esDiaOcupado(d, m, a) {
+function esDiaOcupado(d, m, a, yurta) {
   const hoy = hoyNorm();
   const fecha = fechaNorm(a, m, d);
   if (fecha < hoy) return false;
-  const rangos = ocupadosDeYurta(calState.yurta);
+  const rangos = ocupadosDeYurta(yurta);
   return rangos.some(r => fecha >= r.start && fecha < r.end);
 }
 
-function rangoTieneOcupados(ini, fin) {
+function rangoTieneOcupados(ini, fin, yurta) {
   let cur = new Date(ini);
   cur.setDate(cur.getDate() + 1);
   cur.setHours(0, 0, 0, 0);
   while (cur < fin) {
-    if (esDiaOcupado(cur.getDate(), cur.getMonth(), cur.getFullYear())) return true;
+    if (esDiaOcupado(cur.getDate(), cur.getMonth(), cur.getFullYear(), yurta)) return true;
     cur.setDate(cur.getDate() + 1);
   }
   return false;
 }
 
-function actualizarResumenYForm() {
-  const { inicio, fin } = calState;
+function actualizarResumenCalendario(yurta) {
+  const { inicio, fin } = calStates[yurta];
   const n = (inicio && fin) ? Math.round((fin - inicio) / 86400000) : null;
 
-  const elResLlegada = document.getElementById('resumen-llegada');
-  const elResSalida  = document.getElementById('resumen-salida');
-  const elResNoches  = document.getElementById('resumen-noches');
-  const elDisLlegada = document.getElementById('display-llegada');
-  const elDisSalida  = document.getElementById('display-salida');
-  const elDisNoches  = document.getElementById('display-noches');
-  const elLlegada    = document.getElementById('llegada');
-  const elSalida     = document.getElementById('salida');
-
-  if (elResLlegada) elResLlegada.textContent = formatoFecha(inicio);
-  if (elResSalida)  elResSalida.textContent  = formatoFecha(fin);
-  if (elResNoches)  elResNoches.textContent  = n !== null ? n + (n === 1 ? ' noche' : ' noches') : '—';
-
-  if (elDisLlegada) elDisLlegada.value = inicio ? formatoFecha(inicio) : '';
-  if (elDisSalida)  elDisSalida.value  = fin ? formatoFecha(fin) : '';
-  if (elDisNoches)  elDisNoches.value  = n !== null ? n : '';
-  if (elLlegada)    elLlegada.value    = formatoISO(inicio);
-  if (elSalida)     elSalida.value     = formatoISO(fin);
+  const llegada = document.getElementById(`resumen-llegada-${yurta}`);
+  const salida = document.getElementById(`resumen-salida-${yurta}`);
+  const noches = document.getElementById(`resumen-noches-${yurta}`);
+  if (llegada) llegada.textContent = formatoFecha(inicio);
+  if (salida) salida.textContent = formatoFecha(fin);
+  if (noches) noches.textContent = n !== null ? n + (n === 1 ? ' noche' : ' noches') : '—';
 }
 
-function renderCalendario() {
-  const container = document.getElementById('cal-principal');
+function renderCalendario(yurta) {
+  const container = document.getElementById(`cal-yurta-${yurta}`);
   if (!container) return;
 
-  const { mes, anio, inicio, fin, hover } = calState;
+  const { mes, anio, inicio, fin, hover } = calStates[yurta];
   const primerDia = new Date(anio, mes, 1).getDay();
   const ajuste    = primerDia === 0 ? 6 : primerDia - 1;
   const diasMes   = new Date(anio, mes + 1, 0).getDate();
@@ -805,18 +795,18 @@ function renderCalendario() {
 
   let html = `
     <div class="mini-cal-nav">
-      <button data-nav="-1">‹</button>
+      <button type="button" data-nav="-1" aria-label="Mes anterior">‹</button>
       <span class="mini-cal-month">${MESES[mes]} ${anio}</span>
-      <button data-nav="1">›</button>
+      <button type="button" data-nav="1" aria-label="Mes siguiente">›</button>
     </div>
-    <div class="mini-cal-grid" id="cal-grid">
+    <div class="mini-cal-grid">
       ${DIAS_SEMANA.map(d => `<div class="mini-cal-day-header">${d}</div>`).join('')}
       ${Array(ajuste).fill('<div class="mini-cal-day empty"></div>').join('')}`;
 
   for (let d = 1; d <= diasMes; d++) {
     const fecha   = fechaNorm(anio, mes, d);
     const pasado  = fecha < hoy;
-    const ocupado = esDiaOcupado(d, mes, anio);
+    const ocupado = esDiaOcupado(d, mes, anio, yurta);
     const esHoy   = fecha.getTime() === hoy.getTime();
     const esInicio = inicio && fecha.getTime() === inicio.getTime();
     const esFin    = fin && fecha.getTime() === fin.getTime();
@@ -844,124 +834,178 @@ function renderCalendario() {
   container.innerHTML = html;
 }
 
-function initCalListeners() {
-  const container = document.getElementById('cal-principal');
+function renderizarCalendarios() {
+  [1, 2].forEach(yurta => renderCalendario(yurta));
+}
+
+function initCalListeners(yurta) {
+  const container = document.getElementById(`cal-yurta-${yurta}`);
   if (!container) return;
 
   container.addEventListener('click', function (e) {
     const navBtn = e.target.closest('[data-nav]');
-    if (navBtn) { calNavMes(+navBtn.dataset.nav); return; }
+    if (navBtn) { calNavMes(+navBtn.dataset.nav, yurta); return; }
 
     const el = e.target.closest('[data-d]');
     if (!el) return;
-    manejarClick(+el.dataset.d, +el.dataset.m, +el.dataset.a);
+    manejarClick(+el.dataset.d, +el.dataset.m, +el.dataset.a, yurta);
   });
 
   container.addEventListener('mouseover', function (e) {
-    if (!calState.inicio) return;
+    const state = calStates[yurta];
+    if (!state.inicio) return;
     const el = e.target.closest('[data-d]');
     if (!el) return;
     const nueva = fechaNorm(+el.dataset.a, +el.dataset.m, +el.dataset.d);
-    if (!calState.hover || calState.hover.getTime() !== nueva.getTime()) {
-      calState.hover = nueva;
-      renderCalendario();
+    if (!state.hover || state.hover.getTime() !== nueva.getTime()) {
+      state.hover = nueva;
+      renderCalendario(yurta);
     }
   });
 
   container.addEventListener('mouseleave', function () {
-    if (calState.hover) {
-      calState.hover = null;
-      renderCalendario();
+    const state = calStates[yurta];
+    if (state.hover) {
+      state.hover = null;
+      renderCalendario(yurta);
     }
   });
 }
 
-function manejarClick(d, m, a) {
+function manejarClick(d, m, a, yurta) {
+  const state = calStates[yurta];
   const fecha = fechaNorm(a, m, d);
-  const err = document.getElementById('cal-error');
-  if (err) err.style.display = 'none';
-  calState.hover = null;
+  const err = document.getElementById(`cal-error-${yurta}`);
+  if (err) err.hidden = true;
+  state.hover = null;
 
-  if (!calState.inicio) {
-    calState.inicio = fecha;
-    calState.fin = null;
-    renderCalendario();
-    actualizarResumenYForm();
+  if (!state.inicio) {
+    state.inicio = fecha;
+    state.fin = null;
+    renderCalendario(yurta);
+    actualizarResumenCalendario(yurta);
     return;
   }
 
-  if (fecha.getTime() === calState.inicio.getTime()) {
-    calState.inicio = null;
-    calState.fin = null;
-    renderCalendario();
-    actualizarResumenYForm();
+  if (fecha.getTime() === state.inicio.getTime()) {
+    state.inicio = null;
+    state.fin = null;
+    renderCalendario(yurta);
+    actualizarResumenCalendario(yurta);
     return;
   }
 
-  if (fecha < calState.inicio) {
-    calState.inicio = fecha;
-    calState.fin = null;
-    renderCalendario();
-    actualizarResumenYForm();
+  if (fecha < state.inicio) {
+    state.inicio = fecha;
+    state.fin = null;
+    renderCalendario(yurta);
+    actualizarResumenCalendario(yurta);
     return;
   }
 
-  if (rangoTieneOcupados(calState.inicio, fecha)) {
+  if (rangoTieneOcupados(state.inicio, fecha, yurta)) {
     if (err) {
       err.textContent = 'El rango incluye días no disponibles. Elegí otras fechas.';
-      err.style.display = 'block';
+      err.hidden = false;
     }
-    renderCalendario();
+    renderCalendario(yurta);
     return;
   }
 
-  const noches = Math.round((fecha - calState.inicio) / 86400000);
+  const noches = Math.round((fecha - state.inicio) / 86400000);
   if (noches < 2) {
     if (err) {
       err.textContent = 'La estadía mínima es de 2 noches.';
-      err.style.display = 'block';
+      err.hidden = false;
     }
-    renderCalendario();
+    renderCalendario(yurta);
     return;
   }
 
-  calState.fin = fecha;
-  renderCalendario();
-  actualizarResumenYForm();
+  state.fin = fecha;
+  renderCalendario(yurta);
+  actualizarResumenCalendario(yurta);
 }
 
-function calNavMes(dir) {
-  calState.mes += dir;
-  if (calState.mes > 11) { calState.mes = 0; calState.anio++; }
-  if (calState.mes < 0)  { calState.mes = 11; calState.anio--; }
-  renderCalendario();
+function calNavMes(dir, yurta) {
+  const state = calStates[yurta];
+  state.mes += dir;
+  if (state.mes > 11) { state.mes = 0; state.anio++; }
+  if (state.mes < 0)  { state.mes = 11; state.anio--; }
+  renderCalendario(yurta);
 }
 
 function seleccionarYurta(n) {
-  calState.yurta = n;
-  calState.inicio = null;
-  calState.fin = null;
-  calState.hover = null;
-
-  const err = document.getElementById('cal-error');
-  if (err) err.style.display = 'none';
-
+  yurtaReservaActiva = n;
   const nombreYurta = NOMBRES_YURTAS[n] || `Yurta ${n}`;
-  const label = document.getElementById('cal-yurta-label');
-  if (label) label.textContent = nombreYurta;
-
-  const btn1 = document.getElementById('btn-yurta1');
-  const btn2 = document.getElementById('btn-yurta2');
-  if (btn1) btn1.classList.toggle('active', n === 1);
-  if (btn2) btn2.classList.toggle('active', n === 2);
-
   const inputYurta = document.getElementById('display-yurta');
   const hiddenYurta = document.getElementById('yurta');
   if (inputYurta) inputYurta.value = nombreYurta;
   if (hiddenYurta) hiddenYurta.value = nombreYurta;
+  const state = calStates[n];
+  const displayLlegada = document.getElementById('display-llegada');
+  const displaySalida = document.getElementById('display-salida');
+  const displayNoches = document.getElementById('display-noches');
+  const llegada = document.getElementById('llegada');
+  const salida = document.getElementById('salida');
+  const noches = state.inicio && state.fin
+    ? Math.round((state.fin - state.inicio) / 86400000)
+    : null;
+  if (displayLlegada) displayLlegada.value = state.inicio ? formatoFecha(state.inicio) : '';
+  if (displaySalida) displaySalida.value = state.fin ? formatoFecha(state.fin) : '';
+  if (displayNoches) displayNoches.value = noches !== null ? noches : '';
+  if (llegada) llegada.value = formatoISO(state.inicio);
+  if (salida) salida.value = formatoISO(state.fin);
+}
 
-  renderCalendario();
-  actualizarResumenYForm();
+function abrirModalReserva(yurta) {
+  const state = calStates[yurta];
+  const err = document.getElementById(`cal-error-${yurta}`);
+  if (!state.inicio || !state.fin) {
+    if (err) {
+      err.textContent = 'Seleccioná las fechas de llegada y salida antes de reservar.';
+      err.hidden = false;
+    }
+    if (err) err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  seleccionarYurta(yurta);
+  const modal = document.getElementById('reserva-modal');
+  const success = document.getElementById('form-success');
+  if (success) success.hidden = true;
+  if (modal) {
+    modal.hidden = false;
+    document.body.classList.add('reserva-modal-open');
+    if (window.lenis) window.lenis.stop();
+    const closeButton = modal.querySelector('.reserva-modal-cerrar');
+    if (closeButton) closeButton.focus();
+  }
+}
+
+function cerrarModalReserva() {
+  const modal = document.getElementById('reserva-modal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.classList.remove('reserva-modal-open');
+  if (window.lenis) window.lenis.start();
+  const trigger = document.querySelector(`[data-reservar-yurta="${yurtaReservaActiva}"]`);
+  if (trigger) trigger.focus();
+}
+
+function initModalReserva() {
+  document.querySelectorAll('[data-reservar-yurta]').forEach(button => {
+    button.addEventListener('click', () => abrirModalReserva(+button.dataset.reservarYurta));
+  });
+
+  const modal = document.getElementById('reserva-modal');
+  if (!modal) return;
+  modal.addEventListener('click', event => {
+    if (event.target.closest('[data-cerrar-reserva]')) cerrarModalReserva();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !modal.hidden) cerrarModalReserva();
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1536,10 +1580,7 @@ function initFormReservas() {
 
       if (response.ok) {
         const success = document.getElementById('form-success');
-        if (success) {
-          success.hidden = false;
-          success.scrollIntoView({ behavior: 'smooth' });
-        }
+        if (success) success.hidden = false;
         this.reset();
 
         // Limpiar campos del calendario
@@ -1547,14 +1588,14 @@ function initFormReservas() {
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
-        document.querySelectorAll('.pago-metodo-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.pago-form-btn').forEach(btn => btn.classList.remove('active'));
         const metodo = document.getElementById('metodo-pago');
         if (metodo) metodo.value = '';
 
-        calState.inicio = null;
-        calState.fin = null;
-        renderCalendario();
-        actualizarResumenYForm();
+        calStates[yurtaReservaActiva].inicio = null;
+        calStates[yurtaReservaActiva].fin = null;
+        renderizarCalendarios();
+        actualizarResumenCalendario(yurtaReservaActiva);
       } else {
         alert('Hubo un error al enviar el formulario. Por favor, intenta nuevamente.');
       }
@@ -1598,15 +1639,14 @@ document.addEventListener('DOMContentLoaded', function () {
   // Talleres
   renderEventos('todos');
 
-  // Calendario
-  const nombreYurtaInicial = NOMBRES_YURTAS[1];
-  const inputYurta = document.getElementById('display-yurta');
-  const hiddenYurta = document.getElementById('yurta');
-  if (inputYurta) inputYurta.value = nombreYurtaInicial;
-  if (hiddenYurta) hiddenYurta.value = nombreYurtaInicial;
-  renderCalendario();
-  initCalListeners();
-  actualizarResumenYForm();
+  // Calendarios independientes por yurta
+  renderizarCalendarios();
+  [1, 2].forEach(yurta => {
+    initCalListeners(yurta);
+    actualizarResumenCalendario(yurta);
+  });
+  initModalReserva();
+  seleccionarYurta(1);
 
   // Formulario de reservas
   initFormReservas();
@@ -1951,6 +1991,7 @@ var TRADUCCIONES = {
     "reservas.min": "Estadía mínima",
     "reservas.p": "Verificá la disponibilidad de las yurtas y envianos tu solicitud.<br> Te respondemos en menos de 24 horas.",
     "reservas.yurta.eyebrow": "— Elegí tu yurta y fechas",
+    "reservas.boton": "Reservar",
     "reservas.yurta1": "Yurta Ceibo",
     "reservas.yurta2": "Yurta Canelón",
     "reservas.personas": "2 personas",
@@ -2139,6 +2180,7 @@ var TRADUCCIONES = {
     "reservas.min": "Minimum stay",
     "reservas.p": "Check yurt availability and send us your request.<br> We reply in less than 24 hours.",
     "reservas.yurta.eyebrow": "— Choose your yurt and dates",
+    "reservas.boton": "Book now",
     "reservas.yurta1": "Ceibo Yurt",
     "reservas.yurta2": "Canelón Yurt",
     "reservas.personas": "2 people",
@@ -2250,7 +2292,7 @@ function aplicarIdioma(lang, { renderComponents = true } = {}) {
     if (typeof renderizarProductos === 'function') renderizarProductos();
     if (typeof actualizarCarrito === 'function') actualizarCarrito();
     if (typeof renderizarFiltroCategorias === 'function') renderizarFiltroCategorias();
-    if (typeof renderCalendario === 'function') renderCalendario();
+    if (typeof renderizarCalendarios === 'function') renderizarCalendarios();
   }
 
   // Cerrar menú
