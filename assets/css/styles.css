@@ -2081,6 +2081,10 @@ footer nav ul a:hover {
     gap: 1.4rem;
     padding: 1.4rem;
   }
+  .yurta-detail-copy { display: contents; }
+  .yurta-detail-title { order: -2; }
+  .yurta-detail-copy > :not(.yurta-detail-title) { order: 0; }
+  .yurta-detail-photo { order: -1; }
   .yurta-slideshow { min-height: 300px; }
   .yurta-slide-controls {
     left: 0.75rem;
