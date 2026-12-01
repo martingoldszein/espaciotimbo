@@ -2173,7 +2173,7 @@ footer nav ul a:hover {
   margin-bottom: 2.5rem;
 }
 .tarjeta-resena {
-  background: white;
+  background: rgba(255, 255, 255, 0.605);
   padding: 1.8rem 1.5rem;
   border-radius: 16px;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
@@ -2236,24 +2236,34 @@ footer nav ul a:hover {
 .glamping .resenas-airbnb { padding: 2rem 0 0; }
 .glamping .encabezado-resenas { margin-bottom: 1rem; }
 .grid-resenas {
-  position: relative;
-  grid-template-columns: 1fr;
-  gap: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
   margin-bottom: 0;
 }
-.grid-resenas .tarjeta-resena {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.2s ease, box-shadow 0.2s ease;
+.glamping .enlace-airbnb {
+  margin-top: 1rem;
+  text-align: center;
 }
-.grid-resenas .tarjeta-resena.is-active {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+@media (max-width: 900px) {
+  .grid-resenas {
+    position: relative;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .grid-resenas .tarjeta-resena {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .grid-resenas .tarjeta-resena.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .glamping .enlace-airbnb { text-align: left; }
 }
-.glamping .enlace-airbnb { margin-top: 1rem; }
 
 /* Catálogo */
 .catalogo-inner {
