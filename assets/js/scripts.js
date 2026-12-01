@@ -2067,7 +2067,7 @@ var TRADUCCIONES = {
     "reservas.checkin": "Check-in / Check-out",
     "reservas.min": "Estadía mínima",
     "reservas.p": "Verificá la disponibilidad de las yurtas y envianos tu solicitud.<br> Te respondemos en menos de 24 horas.",
-    "reservas.yurta.eyebrow": "— Elegí tu yurta y fechas",
+    "reservas.yurta.eyebrow": "— Select your check-in and check-out dates",
     "reservas.boton": "Reservar",
     "reservas.yurta1": "Yurta Ceibo",
     "reservas.yurta2": "Yurta Canelón",
