@@ -331,8 +331,10 @@ let productosAdmin = [];
 let adminLogueado = false;
 let productoEditando = null;
 
-const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const DIAS_SEMANA = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
+const DIAS_SEMANA = {
+  es: ['Lu','Ma','Mi','Ju','Vi','Sá','Do'],
+  en: ['Mo','Tu','We','Th','Fr','Sa','Su']
+};
 const NOMBRES_YURTAS = { 1: 'Yurta Ceibo', 2: 'Yurta Canelón' };
 const ADMIN_CREDENTIALS = { usuario: 'admin', contraseña: 'timbó2025' };
 
@@ -359,9 +361,17 @@ function hoyNorm() {
   return h;
 }
 
+function localeCalendario() {
+  return idiomaActual === 'en' ? 'en-US' : 'es';
+}
+
 function formatoFecha(f) {
   if (!f) return '—';
-  return `${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)} ${f.getFullYear()}`;
+  return new Intl.DateTimeFormat(localeCalendario(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  }).format(f);
 }
 
 function formatoISO(f) {
@@ -857,7 +867,12 @@ function actualizarResumenCalendario(yurta) {
   const noches = document.getElementById(`resumen-noches-${yurta}`);
   if (llegada) llegada.textContent = formatoFecha(inicio);
   if (salida) salida.textContent = formatoFecha(fin);
-  if (noches) noches.textContent = n !== null ? n + (n === 1 ? ' noche' : ' noches') : '—';
+  if (noches) {
+    const unidad = idiomaActual === 'en'
+      ? (n === 1 ? 'night' : 'nights')
+      : (n === 1 ? 'noche' : 'noches');
+    noches.textContent = n !== null ? `${n} ${unidad}` : '—';
+  }
 }
 
 function renderCalendario(yurta) {
@@ -869,15 +884,21 @@ function renderCalendario(yurta) {
   const ajuste    = primerDia === 0 ? 6 : primerDia - 1;
   const diasMes   = new Date(anio, mes + 1, 0).getDate();
   const hoy       = hoyNorm();
+  const locale    = localeCalendario();
+  const nombreMes = new Intl.DateTimeFormat(locale, { month: 'long' })
+    .format(new Date(anio, mes, 1));
+  const mesLabel = nombreMes.charAt(0).toLocaleUpperCase(locale) + nombreMes.slice(1);
+  const labelMesAnterior = t('reservas.mes.anterior');
+  const labelMesSiguiente = t('reservas.mes.siguiente');
 
   let html = `
     <div class="mini-cal-nav">
-      <button type="button" data-nav="-1" aria-label="Mes anterior">‹</button>
-      <span class="mini-cal-month">${MESES[mes]} ${anio}</span>
-      <button type="button" data-nav="1" aria-label="Mes siguiente">›</button>
+      <button type="button" data-nav="-1" aria-label="${labelMesAnterior}">‹</button>
+      <span class="mini-cal-month">${mesLabel} ${anio}</span>
+      <button type="button" data-nav="1" aria-label="${labelMesSiguiente}">›</button>
     </div>
     <div class="mini-cal-grid">
-      ${DIAS_SEMANA.map(d => `<div class="mini-cal-day-header">${d}</div>`).join('')}
+      ${DIAS_SEMANA[idiomaActual === 'en' ? 'en' : 'es'].map(d => `<div class="mini-cal-day-header">${d}</div>`).join('')}
       ${Array(ajuste).fill('<div class="mini-cal-day empty"></div>').join('')}`;
 
   for (let d = 1; d <= diasMes; d++) {
@@ -2076,6 +2097,8 @@ var TRADUCCIONES = {
     "reservas.leyenda.libre": "Disponible",
     "reservas.leyenda.ocupado": "Ocupado",
     "reservas.leyenda.sel": "Seleccionado",
+    "reservas.mes.anterior": "Mes anterior",
+    "reservas.mes.siguiente": "Mes siguiente",
     "reservas.llegada": "Llegada",
     "reservas.salida": "Salida",
     "reservas.noches": "Noches",
@@ -2265,6 +2288,8 @@ var TRADUCCIONES = {
     "reservas.leyenda.libre": "Available",
     "reservas.leyenda.ocupado": "Booked",
     "reservas.leyenda.sel": "Selected",
+    "reservas.mes.anterior": "Previous month",
+    "reservas.mes.siguiente": "Next month",
     "reservas.llegada": "Arrival",
     "reservas.salida": "Departure",
     "reservas.noches": "Nights",
@@ -2370,6 +2395,9 @@ function aplicarIdioma(lang, { renderComponents = true } = {}) {
     if (typeof actualizarCarrito === 'function') actualizarCarrito();
     if (typeof renderizarFiltroCategorias === 'function') renderizarFiltroCategorias();
     if (typeof renderizarCalendarios === 'function') renderizarCalendarios();
+    if (typeof actualizarResumenCalendario === 'function') {
+      [1, 2].forEach(actualizarResumenCalendario);
+    }
   }
 
   // Cerrar menú
