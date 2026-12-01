@@ -2025,6 +2025,10 @@ footer nav ul a:hover {
     grid-template-columns: 1fr;
     gap: 2.5rem;
   }
+  .quienes-copy { display: contents; }
+  .quienes-heading { order: 0; }
+  .quienes-top > picture { order: 1; }
+  .quienes-description { order: 2; }
   .quienes-bios { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; }
   .galeria-strip { height: 240px; }
@@ -2086,12 +2090,7 @@ footer nav ul a:hover {
   .yurta-detail-copy > :not(.yurta-detail-title) { order: 0; }
   .yurta-detail-photo { order: -1; }
   .yurta-slideshow { min-height: 300px; }
-  .yurta-slide-controls {
-    left: 0.75rem;
-    right: 0.75rem;
-    bottom: 0.75rem;
-  }
-  .yurta-slide-btn { font-size: 1.4rem; }
+  .yurta-slide-controls { display: none; }
 }
 
 /* Logo */
@@ -2234,6 +2233,27 @@ footer nav ul a:hover {
 }
 .enlace-airbnb { margin-top: 1.5rem; }
 .enlace-airbnb a { text-decoration: none; }
+.glamping .resenas-airbnb { padding: 2rem 0 0; }
+.glamping .encabezado-resenas { margin-bottom: 1rem; }
+.grid-resenas {
+  position: relative;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin-bottom: 0;
+}
+.grid-resenas .tarjeta-resena {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.grid-resenas .tarjeta-resena.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.glamping .enlace-airbnb { margin-top: 1rem; }
 
 /* Catálogo */
 .catalogo-inner {
