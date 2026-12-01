@@ -2234,6 +2234,19 @@ footer nav ul a:hover {
 .enlace-airbnb { margin-top: 1.5rem; }
 .enlace-airbnb a { text-decoration: none; }
 .glamping .resenas-airbnb { padding: 2rem 0 0; }
+.glamping > .glamping-copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+.glamping > .glamping-slideshow {
+  grid-column: 2;
+  grid-row: 1;
+}
+.glamping > .resenas-airbnb {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: start;
+}
 .glamping .encabezado-resenas { margin-bottom: 1rem; }
 .grid-resenas {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2245,6 +2258,12 @@ footer nav ul a:hover {
   text-align: center;
 }
 @media (max-width: 900px) {
+  .glamping > .glamping-copy,
+  .glamping > .resenas-airbnb,
+  .glamping > .glamping-slideshow {
+    grid-column: auto;
+    grid-row: auto;
+  }
   .grid-resenas {
     position: relative;
     grid-template-columns: 1fr;
