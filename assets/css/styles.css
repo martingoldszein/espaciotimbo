@@ -784,13 +784,13 @@ body.reserva-modal-open {
   color: var(--tierra);
 }
 .yurta-detail-photo {
-  min-height: 100%;
+  align-self: start;
+  width: 100%;
 }
 .yurta-slideshow {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 420px;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 5px;
 }
@@ -2090,7 +2090,6 @@ footer nav ul a:hover {
   .yurta-detail-title { order: -2; }
   .yurta-detail-copy > :not(.yurta-detail-title) { order: 0; }
   .yurta-detail-photo { order: -1; }
-  .yurta-slideshow { min-height: 300px; }
   .yurta-slide-controls { display: none; }
 }
 
