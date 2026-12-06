@@ -3499,7 +3499,6 @@ footer nav ul a:hover {
 /* Selector de idioma */
 .nav-lang {
   position: relative;
-  margin-right: 8px;
   z-index: 6000;
 }
 .nav-lang-btn {
