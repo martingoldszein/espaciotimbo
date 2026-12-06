@@ -1352,6 +1352,10 @@ body.reserva-modal-open {
   opacity: 0.25;
   cursor: not-allowed;
 }
+.mini-cal-day.sin-disponibilidad {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 
 /* input number sin flechas */
 #display-noches::-webkit-inner-spin-button,

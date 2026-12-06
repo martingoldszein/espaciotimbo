@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso al panel - Espacio Timbó</title>
+  <base href="/" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/admin.css" />
+</head>
+
+<body>
+  <main class="login-page">
+    <div class="login-container">
+      <section class="login-card">
+        <div class="login-header">
+          <div class="login-icon" aria-hidden="true">🔐</div>
+          <h1>Panel de Administración</h1>
+          <p class="login-subtitle">Espacio Timbó · Gestión de Catálogo</p>
+        </div>
+        <p id="identityMessage" role="status">Ingresá con la cuenta autorizada para continuar.</p>
+        <button type="button" class="btn-submit login-btn" id="identityLoginBtn">
+          Ingresar con Netlify Identity
+        </button>
+        <div class="login-footer">
+          <a href="index.html">← Volver al sitio</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script src="assets/js/admin-login.js"></script>
+</body>
+
+</html>

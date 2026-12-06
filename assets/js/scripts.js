@@ -48,12 +48,13 @@ const TALLERES_EVENTOS = [
 /* ═══════════════════════════════════════════════════════════════
    2. CONFIGURACIÓN iCAL (Airbnb)
    ═══════════════════════════════════════════════════════════════ */
-const ICAL_URL_YURTA1 = 'https://www.airbnb.com/calendar/ical/1267620632342788641.ics?t=28be1aecaa5c4cb1b4213a716fd00a8d&locale=es-XL';
-const ICAL_URL_YURTA2 = 'https://www.airbnb.com/calendar/ical/47333689.ics?t=2c5799a6fea7496fa0030b5b3e5302bd&locale=es-XL';
-
 const OCUPADOS_ICAL = {
   yurta1: [],
   yurta2: []
+};
+const ICAL_CARGADO = {
+  yurta1: false,
+  yurta2: false
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -336,7 +337,6 @@ const DIAS_SEMANA = {
   en: ['Mo','Tu','We','Th','Fr','Sa','Su']
 };
 const NOMBRES_YURTAS = { 1: 'Yurta Ceibo', 2: 'Yurta Canelón' };
-const ADMIN_CREDENTIALS = { usuario: 'admin', contraseña: 'timbó2025' };
 
 /* ═══════════════════════════════════════════════════════════════
    5. HELPERS GENERALES
@@ -829,20 +829,38 @@ function parseFechaICS(str) {
   return f;
 }
 
-async function cargarICal(url, yurtaKey) {
+async function cargarICal(yurtaKey) {
   try {
-    const proxyUrl = `/.netlify/functions/ics-proxy?url=${encodeURIComponent(url)}`;
+    const proxyUrl = `/.netlify/functions/ics-proxy?yurta=${encodeURIComponent(yurtaKey)}`;
     const res = await fetch(proxyUrl);
+    if (!res.ok) throw new Error(`No se pudo consultar el calendario (${res.status})`);
     const data = await res.text();
     OCUPADOS_ICAL[yurtaKey] = parseICS(data);
+    ICAL_CARGADO[yurtaKey] = true;
+    actualizarEstadoICal(yurtaKey, true);
     renderizarCalendarios();
   } catch (err) {
     console.error(`Error cargando ICS de ${yurtaKey}:`, err);
+    actualizarEstadoICal(yurtaKey, false);
+    renderizarCalendarios();
   }
 }
 
-cargarICal(ICAL_URL_YURTA1, 'yurta1');
-cargarICal(ICAL_URL_YURTA2, 'yurta2');
+cargarICal('yurta1');
+cargarICal('yurta2');
+
+function actualizarEstadoICal(yurtaKey, sincronizado) {
+  const yurta = yurtaKey === 'yurta1' ? 1 : 2;
+  const estado = document.getElementById(`cal-sync-${yurta}`);
+  const error = document.getElementById(`cal-error-${yurta}`);
+
+  if (estado) {
+    const traduccion = sincronizado ? 'reservas.sync' : 'reservas.sync.error.short';
+    estado.dataset.i18n = traduccion;
+    estado.textContent = t(traduccion);
+  }
+  if (error) error.hidden = sincronizado;
+}
 
 function ocupadosDeYurta(y) {
   return (y === 1 ? OCUPADOS_ICAL.yurta1 : OCUPADOS_ICAL.yurta2) || [];
@@ -899,6 +917,7 @@ function renderCalendario(yurta) {
   const mesLabel = nombreMes.charAt(0).toLocaleUpperCase(locale) + nombreMes.slice(1);
   const labelMesAnterior = t('reservas.mes.anterior');
   const labelMesSiguiente = t('reservas.mes.siguiente');
+  const disponibilidadCargada = ICAL_CARGADO[`yurta${yurta}`];
 
   let html = `
     <div class="mini-cal-nav">
@@ -913,7 +932,7 @@ function renderCalendario(yurta) {
   for (let d = 1; d <= diasMes; d++) {
     const fecha   = fechaNorm(anio, mes, d);
     const pasado  = fecha < hoy;
-    const ocupado = esDiaOcupado(d, mes, anio, yurta);
+    const ocupado = disponibilidadCargada && esDiaOcupado(d, mes, anio, yurta);
     const esHoy   = fecha.getTime() === hoy.getTime();
     const esInicio = inicio && fecha.getTime() === inicio.getTime();
     const esFin    = fin && fecha.getTime() === fin.getTime();
@@ -925,6 +944,7 @@ function renderCalendario(yurta) {
 
     let cls = 'mini-cal-day';
     if (pasado)          cls += ' pasado';
+    else if (!disponibilidadCargada) cls += ' sin-disponibilidad';
     else if (ocupado)    cls += ' ocupado';
     else if (esInicio)   cls += ' inicio';
     else if (esFin)      cls += ' fin';
@@ -934,7 +954,9 @@ function renderCalendario(yurta) {
 
     if (esHoy && !esInicio && !esFin) cls += ' today';
 
-    const attrs = (!pasado && !ocupado) ? `data-d="${d}" data-m="${mes}" data-a="${anio}"` : '';
+    const attrs = (disponibilidadCargada && !pasado && !ocupado)
+      ? `data-d="${d}" data-m="${mes}" data-a="${anio}"`
+      : '';
     html += `<div class="${cls}" ${attrs}>${d}</div>`;
   }
   html += '</div>';
@@ -1812,28 +1834,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // ── Login admin (por si se usa modal en el HTML) ──
-  const loginForm = document.getElementById('loginForm');
-  if (loginForm) {
-    loginForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const user = document.getElementById('loginUser').value.trim();
-      const pass = document.getElementById('loginPass').value.trim();
-      if (user === ADMIN_CREDENTIALS.usuario && pass === ADMIN_CREDENTIALS.contraseña) {
-        adminLogueado = true;
-        const modal = document.getElementById('loginModal');
-        if (modal) modal.hidden = true;
-        abrirAdmin();
-        mostrarNotificacion('🔐 Sesión iniciada como administrador');
-      } else {
-        const err = document.getElementById('loginError');
-        if (err) err.hidden = false;
-        const passInput = document.getElementById('loginPass');
-        if (passInput) { passInput.value = ''; passInput.focus(); }
-      }
-    });
-  }
-
   // ── Cerrar modales con ESC ──
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
@@ -2103,6 +2103,9 @@ var TRADUCCIONES = {
     "reservas.yurta2": "Yurta Canelón",
     "reservas.personas": "2 personas",
     "reservas.sync": "Sincronizado",
+    "reservas.sync.loading": "Sincronizando...",
+    "reservas.sync.error.short": "Sin conexión",
+    "reservas.sync.error": "No se pudo verificar la disponibilidad. Consultanos antes de enviar una solicitud.",
     "reservas.leyenda.libre": "Disponible",
     "reservas.leyenda.ocupado": "Ocupado",
     "reservas.leyenda.sel": "Seleccionado",
@@ -2294,6 +2297,9 @@ var TRADUCCIONES = {
     "reservas.yurta2": "Canelón Yurt",
     "reservas.personas": "2 people",
     "reservas.sync": "Synced",
+    "reservas.sync.loading": "Syncing...",
+    "reservas.sync.error.short": "Offline",
+    "reservas.sync.error": "Availability could not be verified. Please contact us before submitting a request.",
     "reservas.leyenda.libre": "Available",
     "reservas.leyenda.ocupado": "Booked",
     "reservas.leyenda.sel": "Selected",

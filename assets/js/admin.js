@@ -1,57 +1,15 @@
-// ============================================================
-// ADMIN - CREDENCIALES (versión simple y funcional)
-// ============================================================
-
-// ⚠️ NOTA: En producción, usa autenticación por servidor
-const ADMIN_CREDENTIALS = {
-  usuario: 'admin',
-  contraseña: 'timbó2025'
-};
-
-// ============================================================
-// RESTA DEL CÓDIGO...
-// ============================================================
-
 let productosAdmin = [];
-let adminLogueado = false;
 let productoEditando = null;
 
-// ============================================================
-// LOGIN
-// ============================================================
+async function cerrarAdmin() {
+  if (!confirm('¿Cerrar sesión?')) return;
 
-function loginAdmin(event) {
-  event.preventDefault();
-  const user = document.getElementById('loginUser').value.trim();
-  const pass = document.getElementById('loginPass').value.trim();
-
-  console.log('Usuario ingresado:', user);
-  console.log('Contraseña ingresada:', pass);
-  console.log('Usuario esperado:', ADMIN_CREDENTIALS.usuario);
-  console.log('Contraseña esperada:', ADMIN_CREDENTIALS.contraseña);
-
-  if (user === ADMIN_CREDENTIALS.usuario && pass === ADMIN_CREDENTIALS.contraseña) {
-    adminLogueado = true;
-    document.getElementById('loginPage').style.display = 'none';
-    document.getElementById('adminPanel').hidden = false;
-    cargarProductos();
-    renderizarAdmin();
-    mostrarNotificacion('🔐 Sesión iniciada como administrador');
-  } else {
-    document.getElementById('loginError').hidden = false;
-    document.getElementById('loginPass').value = '';
-    document.getElementById('loginPass').focus();
-  }
-}
-
-function cerrarAdmin() {
-  if (confirm('¿Cerrar sesión?')) {
-    adminLogueado = false;
-    document.getElementById('adminPanel').hidden = true;
-    document.getElementById('loginPage').style.display = 'flex';
-    document.getElementById('loginForm').reset();
-    document.getElementById('loginError').hidden = true;
-    mostrarNotificacion('🔒 Sesión cerrada');
+  try {
+    await window.netlifyIdentity.logout();
+    window.location.replace('/admin-login.html');
+  } catch (error) {
+    console.error('Error al cerrar la sesión de Netlify Identity:', error);
+    mostrarNotificacion('No se pudo cerrar la sesión. Intenta nuevamente.');
   }
 }
 
@@ -323,12 +281,25 @@ function mostrarNotificacion(mensaje) {
 // INICIALIZACIÓN
 // ============================================================
 
-document.addEventListener('DOMContentLoaded', function() {
-  // Ocultar el panel y mostrar login
-  document.getElementById('loginPage').style.display = 'flex';
-  document.getElementById('adminPanel').hidden = true;
-  document.getElementById('loginError').hidden = true;
+const identity = window.netlifyIdentity;
+if (!identity) {
+  console.error('No se pudo cargar Netlify Identity.');
+  window.location.replace('/admin-login.html');
+} else {
+  identity.on('init', function(user) {
+    const roles = user && user.app_metadata && user.app_metadata.roles;
+    if (!Array.isArray(roles) || !roles.includes('admin')) {
+      window.location.replace('/admin-login.html');
+      return;
+    }
 
-  console.log('🔐 Panel de Administración - Espacio Timbó');
-  console.log('📝 Credenciales por defecto: admin / timbó2025');
-});
+    document.getElementById('adminPanel').hidden = false;
+    cargarProductos();
+    renderizarAdmin();
+  });
+
+  identity.on('error', function(error) {
+    console.error('Error de Netlify Identity:', error);
+    window.location.replace('/admin-login.html');
+  });
+}

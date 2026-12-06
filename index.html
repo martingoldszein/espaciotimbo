@@ -443,7 +443,8 @@
                   <span class="calendario-widget-name" data-i18n="reservas.yurta1">Yurta Ceibo</span>
                   <div class="calendario-status">
                     <span class="calendario-status-dot"></span>
-                    <span class="calendario-status-text" data-i18n="reservas.sync">Sincronizado</span>
+                    <span class="calendario-status-text" id="cal-sync-1"
+                      data-i18n="reservas.sync.loading">Sincronizando...</span>
                   </div>
                 </div>
                 <div class="mini-calendar" id="cal-yurta-1"></div>
@@ -477,7 +478,9 @@
                   <span class="cal-resumen-val" id="resumen-noches-1">—</span>
                 </div>
               </div>
-              <div class="cal-error" id="cal-error-1" hidden role="alert"></div>
+              <div class="cal-error" id="cal-error-1" data-i18n="reservas.sync.error" hidden role="alert">
+                No se pudo verificar la disponibilidad. Consultanos antes de enviar una solicitud.
+              </div>
               <button type="button" class="btn btn-primary yurta-reservar-btn" data-reservar-yurta="1"
                 data-i18n="reservas.boton">Reservar</button>
             </div>
@@ -580,7 +583,8 @@
                   <span class="calendario-widget-name" data-i18n="reservas.yurta2">Yurta Canelón</span>
                   <div class="calendario-status">
                     <span class="calendario-status-dot"></span>
-                    <span class="calendario-status-text" data-i18n="reservas.sync">Sincronizado</span>
+                    <span class="calendario-status-text" id="cal-sync-2"
+                      data-i18n="reservas.sync.loading">Sincronizando...</span>
                   </div>
                 </div>
                 <div class="mini-calendar" id="cal-yurta-2"></div>
@@ -614,7 +618,9 @@
                   <span class="cal-resumen-val" id="resumen-noches-2">—</span>
                 </div>
               </div>
-              <div class="cal-error" id="cal-error-2" hidden role="alert"></div>
+              <div class="cal-error" id="cal-error-2" data-i18n="reservas.sync.error" hidden role="alert">
+                No se pudo verificar la disponibilidad. Consultanos antes de enviar una solicitud.
+              </div>
               <button type="button" class="btn btn-primary yurta-reservar-btn" data-reservar-yurta="2"
                 data-i18n="reservas.boton">Reservar</button>
             </div>
