@@ -2030,6 +2030,10 @@ footer nav ul a:hover {
     grid-template-columns: 1fr;
     gap: 2.5rem;
   }
+  .glamping-slideshow {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
   .quienes-copy { display: contents; }
   .quienes-heading { order: 0; }
   .quienes-top > picture { order: 1; }
